@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آخر ساعة اسبشيال - المنيو الإلكتروني</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خطوط جوجل العربية الفاخرة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة توليد رمز QR مجانية -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- مكتبة الأيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        choco: {
+                            950: '#1A0E0A',
+                            900: '#2C1810',
+                            800: '#3E2217',
+                            700: '#543022',
+                            600: '#6F4230',
+                        },
+                        gold: {
+                            300: '#F3D078',
+                            400: '#E5B94C',
+                            500: '#D4AF37',
+                            600: '#B08D26',
+                        },
+                        cream: {
+                            50: '#FFFDF9',
+                            100: '#FDF8F0',
+                            200: '#F7EDE0',
+                            300: '#EFE0CC',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #FDF8F0;
+            color: #2C1810;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* إخفاء شريط التمرير الأفقي لقائمة الأقسام مع إبقاء التمرير فعالاً */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* تأثيرات بطاقات المنتجات */
+        .product-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+        }
+    </style>
+</head>
+<body class="bg-cream-100 text-choco-900 pb-24 md:pb-12 selection:bg-gold-500 selection:text-white">
+
+    <!-- الشريط العلوي الرئيسي (Header) -->
+    <header class="bg-choco-900 text-cream-50 shadow-lg sticky top-0 z-40 border-b border-gold-500/30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- الشعار واسم المحل -->
+            <a href="#home" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-choco-950 shadow-md group-hover:scale-105 transition-transform">
+                    <i data-lucide="crown" class="w-6 h-6 md:w-7 md:h-7 stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <h1 id="store-name-header" class="text-lg md:text-2xl font-extrabold text-gold-400 tracking-wide leading-tight">آخر ساعة اسبشيال</h1>
+                    <p class="text-[11px] md:text-xs text-cream-200/80">عالم الحلويات الشرقية والغربية الفاخرة</p>
+                </div>
+            </a>
+
+            <!-- أزرار التحكم (QR + لوحة الإدارة + السلة) -->
+            <div class="flex items-center gap-2 md:gap-3">
+                <!-- زر QR Code -->
+                <button onclick="openQRModal()" class="flex items-center gap-1.5 bg-choco-800 hover:bg-choco-700 text-gold-400 border border-gold-500/40 px-3 py-2 rounded-xl text-xs md:text-sm font-bold transition shadow-sm" title="رمز QR للمنيو">
+                    <i data-lucide="qr-code" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    <span class="hidden sm:inline">رمز QR</span>
+                </button>
+
+                <!-- زر وضع الإدارة (تعديل العروض والأسعار) -->
+                <button id="admin-toggle-btn" onclick="toggleAdminMode()" class="flex items-center gap-1.5 bg-choco-800 hover:bg-choco-700 text-cream-50 border border-cream-200/20 px-3 py-2 rounded-xl text-xs md:text-sm font-bold transition shadow-sm">
+                    <i data-lucide="settings" class="w-4 h-4 md:w-5 md:h-5 text-gold-400"></i>
+                    <span id="admin-btn-text" class="hidden sm:inline">إدارة المنيو</span>
+                </button>
+
+                <!-- زر السلة -->
+                <button onclick="openCartModal()" class="relative flex items-center gap-2 bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-choco-950 px-3.5 py-2 rounded-xl text-xs md:text-sm font-extrabold transition shadow-md">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 md:w-5 md:h-5 stroke-[2.5]"></i>
+                    <span class="hidden md:inline">سلة الطلبات</span>
+                    <span id="cart-badge" class="bg-choco-950 text-gold-400 text-xs font-black px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط التنقل الثابت بين الأقسام الثمانية بالترتيب الدقيق -->
+        <nav aria-label="أقسام المنيو" class="bg-choco-950/95 backdrop-blur-md border-t border-choco-800">
+            <div id="category-nav" class="max-w-7xl mx-auto px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <a href="#home" data-nav="home" class="nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold transition bg-gold-500 text-choco-950">
+                    🏠 الرئيسية
+                </a>
+                <a href="#offers" data-nav="offers" class="nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold transition bg-red-600/90 text-white hover:bg-red-500 flex items-center gap-1 animate-pulse">
+                    🔥 عروض آخر ساعة
+                </a>
+                <a href="#tortes" data-nav="tortes" class="nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold transition bg-choco-800/80 text-cream-100 hover:bg-choco-700">
+                    🎂 التورت
+                </a>
+                <a href="#western" data-nav="western" class="nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold transition bg-choco-800/80 text-cream-100 hover:bg-choco-700">
+                    🍰 الحلويات الغربية
+                </a>
+                <a href="#eastern" data-nav="eastern" class="nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold transition bg-choco-800/80 text-cream-100 hover:bg-choco-700">
+                    🥮 الحلويات الشرقية
+                </a>
+                <a href="#kunafa" data-nav="kunafa" class="nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold transition bg-choco-800/80 text-cream-100 hover:bg-choco-700">
+                    🍯 الكنافة
+                </a>
+                <a href="#gateau" data-nav="gateau" class="nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold transition bg-choco-800/80 text-cream-100 hover:bg-choco-700">
+                    🧁 الجاتوه
+                </a>
+                <a href="#others" data-nav="others" class="nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold transition bg-choco-800/80 text-cream-100 hover:bg-choco-700">
+                    ✨ باقي الأصناف والإضافات
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- شريط تنبيه وضع الإدارة (يظهر فقط عند تفعيل لوحة التحكم) -->
+    <div id="admin-banner" class="hidden bg-amber-500 text-choco-950 px-4 py-3 shadow-md border-b-2 border-choco-900">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-6 h-6 shrink-0"></i>
+                <div>
+                    <p class="font-extrabold text-sm md:text-base">وضع إدارة المنيو والعروض مُفعّل الآن</p>
+                    <p class="text-xs font-medium">يمكنك إضافة عروض جديدة، تعديل الأسعار والصور، أو حذف أي صنف، وسيتم الحفظ تلقائياً.</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openItemModal()" class="bg-choco-900 hover:bg-choco-800 text-gold-400 px-4 py-2 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1.5 shadow">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>إضافة عرض / صنف جديد</span>
+                </button>
+                <button onclick="openSettingsModal()" class="bg-white/90 hover:bg-white text-choco-900 px-3 py-2 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1.5 shadow">
+                    <i data-lucide="phone" class="w-4 h-4"></i>
+                    <span>رقم الواتساب واسم المحل</span>
+                </button>
+                <button onclick="resetToDefaultData()" class="bg-red-700 hover:bg-red-800 text-white px-3 py-2 rounded-xl text-xs font-bold shadow" title="استعادة البيانات الافتراضية">
+                    استعادة الافتراضي
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-7xl mx-auto px-4 space-y-14 pt-6">
+
+        <!-- ========================================================= -->
+        <!-- 1. قسم الرئيسية (Hero Section) -->
+        <!-- ========================================================= -->
+        <section id="home" class="scroll-mt-36">
+            <div class="relative rounded-3xl overflow-hidden bg-gradient-to-bl from-choco-900 via-choco-800 to-choco-950 text-cream-50 shadow-2xl border border-gold-500/30">
+                <!-- زخرفة خلفية ناعمة -->
+                <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#D4AF37_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 lg:p-12 items-center">
+                    <div class="lg:col-span-7 space-y-5 text-center lg:text-right">
+                        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-xs md:text-sm font-bold">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            طعم السعادة في كل قطعة
+                        </span>
+                        
+                        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
+                            أهلاً بك في <span id="hero-store-name" class="text-gold-400">آخر ساعة اسبشيال</span>
+                        </h2>
+                        
+                        <p class="text-cream-200/90 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                            نقدم لك أشهى التورت الفاخرة، البوكسات المميزة، الكنافة الذهبية، والحلويات الشرقية والغربية المحضّرة يومياً بأجود المكونات الطبيعية. تصفح أقوى عروضنا الحصرية الآن!
+                        </p>
+
+                        <!-- أزرار الانتقال السريع -->
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                            <a href="#offers" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white font-extrabold px-6 py-3.5 rounded-2xl shadow-lg shadow-red-900/40 flex items-center gap-2 transition transform hover:scale-105">
+                                <i data-lucide="flame" class="w-5 h-5 fill-current"></i>
+                                <span>شاهد عروض آخر ساعة الآن</span>
+                            </a>
+                            <a href="#tortes" class="bg-gold-500 hover:bg-gold-400 text-choco-950 font-extrabold px-6 py-3.5 rounded-2xl shadow-lg flex items-center gap-2 transition">
+                                <i data-lucide="utensils" class="w-5 h-5"></i>
+                                <span>تصفح المنيو الكامل</span>
+                            </a>
+                        </div>
+
+                        <!-- شريط البحث السريع -->
+                        <div class="pt-3 max-w-md mx-auto lg:mx-0">
+                            <div class="relative">
+                                <input type="text" id="search-input" onkeyup="handleSearch(this.value)" placeholder="ابحث عن تورتة، كنافة، بوكس، جاتوه..." class="w-full bg-choco-950/70 border border-gold-500/40 text-cream-50 placeholder-cream-200/50 rounded-2xl py-3 pr-11 pl-4 text-sm focus:outline-none focus:border-gold-400">
+                                <i data-lucide="search" class="w-5 h-5 text-gold-400 absolute right-3.5 top-3"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة ترويجية جانبية + معلومات التواصل -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-choco-950/80 backdrop-blur-md border border-gold-500/30 rounded-3xl p-5 shadow-xl space-y-4">
+                            <div class="relative rounded-2xl overflow-hidden h-48 sm:h-56">
+                                <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/600x400/2C1810/D4AF37?text=حلويات+آخر+ساعة'" alt="تشكيلة حلويات فاخرة" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-choco-950 via-transparent to-transparent"></div>
+                                <div class="absolute bottom-3 right-3 left-3 flex items-center justify-between">
+                                    <span class="bg-gold-500 text-choco-950 text-xs font-black px-3 py-1 rounded-full">خصومات تصل إلى 35%</span>
+                                    <span class="text-white text-xs font-bold bg-black/50 px-2.5 py-1 rounded-lg">طازج يومياً ✨</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-1 border-t border-choco-800 text-xs sm:text-sm">
+                                <div class="flex items-center gap-2 text-cream-200">
+                                    <i data-lucide="clock" class="w-4 h-4 text-gold-400"></i>
+                                    <span>يومياً: 10 صباحاً - 12 منتصف الليل</span>
+                                </div>
+                                <button onclick="directWhatsAppInquiry()" class="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                    <span>تواصل واتساب</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. قسم عروض آخر ساعة (في أول المنيو بعد الرئيسية مباشرة) -->
+        <!-- ========================================================= -->
+        <section id="offers" class="scroll-mt-36 space-y-8">
+            <div class="bg-gradient-to-r from-red-700 via-red-600 to-choco-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border-2 border-gold-400/60 relative overflow-hidden">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 bg-gold-400 text-choco-950 text-xs font-black px-3 py-1 rounded-full mb-2">
+                            <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i>
+                            <span>لفترة محدودة - لا تفوّت الفرصة</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-2">
+                            🔥 عروض آخر ساعة الحصرية
+                        </h2>
+                        <p class="text-cream-100/90 text-sm sm:text-base mt-1">اختر من بين أقوى العروض اليومية، بوكسات التوفير، وعروض التورت والجاتوه بأسعار لا تُقاوم!</p>
+                    </div>
+                    <button onclick="openItemModal('offers')" class="admin-only-btn hidden bg-gold-400 hover:bg-gold-300 text-choco-950 font-extrabold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 shadow-lg shrink-0">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                        <span>إضافة عرض جديد</span>
+                    </button>
+                </div>
+
+                <!-- أزرار تصفية العروض الفرعية الثلاثة -->
+                <div class="flex flex-wrap items-center gap-2 mt-6 pt-4 border-t border-white/15">
+                    <button onclick="filterOffers('all')" data-offer-tab="all" class="offer-tab-btn bg-gold-400 text-choco-950 font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow">
+                        الكل
+                    </button>
+                    <button onclick="filterOffers('daily')" data-offer-tab="daily" class="offer-tab-btn bg-white/15 hover:bg-white/25 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                        ⚡ عروض اليوم
+                    </button>
+                    <button onclick="filterOffers('boxes')" data-offer-tab="boxes" class="offer-tab-btn bg-white/15 hover:bg-white/25 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                        🎁 عروض البوكسات والتجميعات
+                    </button>
+                    <button onclick="filterOffers('tortes_gateau')" data-offer-tab="tortes_gateau" class="offer-tab-btn bg-white/15 hover:bg-white/25 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                        🎂 عروض التورت والجاتوه
+                    </button>
+                </div>
+            </div>
+
+            <!-- حاوية عرض العروض مقسمة بوضوح -->
+            <div id="offers-container" class="space-y-10">
+                <!-- يتم ملؤها ديناميكياً بواسطة JavaScript -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. قسم التورت -->
+        <!-- ========================================================= -->
+        <section id="tortes" class="scroll-mt-36 space-y-6">
+            <div class="flex items-center justify-between border-b-2 border-gold-500/30 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-choco-900 text-gold-400 flex items-center justify-center text-xl shadow">🎂</span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-choco-900">التورت</h2>
+                        <p class="text-xs sm:text-sm text-choco-600">تورت مناسبات وأعياد ميلاد بتصميمات فاخرة ومذاق غني</p>
+                    </div>
+                </div>
+                <button onclick="openItemModal('tortes')" class="admin-only-btn hidden bg-choco-900 text-gold-400 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow">
+                    <i data-lucide="plus" class="w-4 h-4"></i> إضافة تورتة
+                </button>
+            </div>
+            <div id="grid-tortes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. قسم الحلويات الغربية -->
+        <!-- ========================================================= -->
+        <section id="western" class="scroll-mt-36 space-y-6">
+            <div class="flex items-center justify-between border-b-2 border-gold-500/30 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-choco-900 text-gold-400 flex items-center justify-center text-xl shadow">🍰</span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-choco-900">الحلويات الغربية</h2>
+                        <p class="text-xs sm:text-sm text-choco-600">تشيز كيك، مولتن كيك، ديسباسيتو، وطواجن السعادة</p>
+                    </div>
+                </div>
+                <button onclick="openItemModal('western')" class="admin-only-btn hidden bg-choco-900 text-gold-400 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow">
+                    <i data-lucide="plus" class="w-4 h-4"></i> إضافة صنف غربي
+                </button>
+            </div>
+            <div id="grid-western" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 5. قسم الحلويات الشرقية -->
+        <!-- ========================================================= -->
+        <section id="eastern" class="scroll-mt-36 space-y-6">
+            <div class="flex items-center justify-between border-b-2 border-gold-500/30 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-choco-900 text-gold-400 flex items-center justify-center text-xl shadow">🥮</span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-choco-900">الحلويات الشرقية</h2>
+                        <p class="text-xs sm:text-sm text-choco-600">بسبوسة بالسمن البلدي، بقلاوة، جلاش، وبلح الشام المقرمش</p>
+                    </div>
+                </div>
+                <button onclick="openItemModal('eastern')" class="admin-only-btn hidden bg-choco-900 text-gold-400 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow">
+                    <i data-lucide="plus" class="w-4 h-4"></i> إضافة صنف شرقي
+                </button>
+            </div>
+            <div id="grid-eastern" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 6. قسم الكنافة -->
+        <!-- ========================================================= -->
+        <section id="kunafa" class="scroll-mt-36 space-y-6">
+            <div class="flex items-center justify-between border-b-2 border-gold-500/30 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-choco-900 text-gold-400 flex items-center justify-center text-xl shadow">🍯</span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-choco-900">الكنافة</h2>
+                        <p class="text-xs sm:text-sm text-choco-600">كنافة بالمانجو، النوتيلا، الفستق، والقشطة البلدي</p>
+                    </div>
+                </div>
+                <button onclick="openItemModal('kunafa')" class="admin-only-btn hidden bg-choco-900 text-gold-400 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow">
+                    <i data-lucide="plus" class="w-4 h-4"></i> إضافة كنافة
+                </button>
+            </div>
+            <div id="grid-kunafa" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 7. قسم الجاتوه -->
+        <!-- ========================================================= -->
+        <section id="gateau" class="scroll-mt-36 space-y-6">
+            <div class="flex items-center justify-between border-b-2 border-gold-500/30 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-choco-900 text-gold-400 flex items-center justify-center text-xl shadow">🧁</span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-choco-900">الجاتوه</h2>
+                        <p class="text-xs sm:text-sm text-choco-600">دستة ونصف دستة وقطع الجاتوه السواريه والاسبشيال</p>
+                    </div>
+                </div>
+                <button onclick="openItemModal('gateau')" class="admin-only-btn hidden bg-choco-900 text-gold-400 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow">
+                    <i data-lucide="plus" class="w-4 h-4"></i> إضافة جاتوه
+                </button>
+            </div>
+            <div id="grid-gateau" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 8. قسم باقي الأصناف والإضافات -->
+        <!-- ========================================================= -->
+        <section id="others" class="scroll-mt-36 space-y-6">
+            <div class="flex items-center justify-between border-b-2 border-gold-500/30 pb-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-choco-900 text-gold-400 flex items-center justify-center text-xl shadow">✨</span>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-choco-900">باقي الأصناف والإضافات</h2>
+                        <p class="text-xs sm:text-sm text-choco-600">مخبوزات، نواعم، صوصات إضافية، وشموع الاحتفالات</p>
+                    </div>
+                </div>
+                <button onclick="openItemModal('others')" class="admin-only-btn hidden bg-choco-900 text-gold-400 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow">
+                    <i data-lucide="plus" class="w-4 h-4"></i> إضافة صنف
+                </button>
+            </div>
+            <div id="grid-others" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة (Footer) -->
+    <footer class="bg-choco-950 text-cream-200 mt-20 border-t-4 border-gold-500">
+        <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-right">
+            <div>
+                <h3 id="footer-store-name" class="text-xl font-black text-gold-400 mb-2">آخر ساعة اسبشيال</h3>
+                <p class="text-sm text-cream-200/80 leading-relaxed">وجهتك الأولى لأرقى الحلويات الشرقية والغربية والتورت الفاخرة. نصنع كل قطعة بحب وشغف لتليق بمناسباتكم السعيدة.</p>
+            </div>
+            <div>
+                <h4 class="text-base font-bold text-white mb-3">روابط سريعة</h4>
+                <div class="flex flex-wrap justify-center md:justify-start gap-2 text-xs">
+                    <a href="#offers" class="bg-choco-900 hover:bg-choco-800 px-3 py-1.5 rounded-lg text-gold-400">عروض آخر ساعة</a>
+                    <a href="#tortes" class="bg-choco-900 hover:bg-choco-800 px-3 py-1.5 rounded-lg">التورت</a>
+                    <a href="#kunafa" class="bg-choco-900 hover:bg-choco-800 px-3 py-1.5 rounded-lg">الكنافة</a>
+                    <a href="#gateau" class="bg-choco-900 hover:bg-choco-800 px-3 py-1.5 rounded-lg">الجاتوه</a>
+                </div>
+            </div>
+            <div class="flex flex-col items-center md:items-end justify-center gap-3">
+                <button onclick="openQRModal()" class="bg-gold-500 hover:bg-gold-400 text-choco-950 font-extrabold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 shadow">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                    <span>عرض وطباعة QR المنيو</span>
+                </button>
+                <p class="text-xs text-cream-200/60">© جميع الحقوق محفوظة - المنيو الإلكتروني التفاعلي</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- شريط سلة الطلبات العائم للهواتف -->
+    <div id="floating-cart-bar" class="fixed bottom-4 left-4 right-4 md:hidden z-30 hidden">
+        <button onclick="openCartModal()" class="w-full bg-choco-900 text-white border-2 border-gold-500 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span id="mobile-cart-count" class="bg-gold-500 text-choco-950 font-black w-8 h-8 rounded-xl flex items-center justify-center text-sm">0</span>
+                <span class="font-bold text-sm">عرض سلة الطلبات</span>
+            </div>
+            <span id="mobile-cart-total" class="font-black text-gold-400 text-base">0 ج.م</span>
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- النافذة 1: سلة الطلبات وإرسال الطلب عبر واتساب -->
+    <!-- ===================================================================== -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-cream-50 rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-gold-500/40 overflow-hidden">
+            <div class="bg-choco-900 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shopping-bag" class="w-6 h-6 text-gold-400"></i>
+                    <h3 class="text-xl font-black">سلة طلباتك</h3>
+                </div>
+                <button onclick="closeCartModal()" class="text-cream-200 hover:text-white p-1 rounded-lg bg-choco-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="cart-items-container" class="p-5 overflow-y-auto flex-1 space-y-3">
+                <!-- عناصر السلة -->
+            </div>
+
+            <div class="p-5 bg-cream-200/70 border-t border-cream-300 space-y-4">
+                <!-- بيانات العميل الاختيارية لتسهيل التوصيل -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input type="text" id="customer-name" placeholder="الاسم (اختياري)" class="bg-white border border-cream-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-gold-500">
+                    <input type="text" id="customer-address" placeholder="العنوان أو ملاحظات (اختياري)" class="bg-white border border-cream-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-gold-500">
+                </div>
+
+                <div class="flex items-center justify-between text-lg font-black text-choco-900">
+                    <span>الإجمالي الكلي:</span>
+                    <span id="cart-total-price" class="text-2xl text-red-600">0 ج.م</span>
+                </div>
+
+                <div class="flex gap-2.5">
+                    <button onclick="clearCart()" class="px-4 py-3 rounded-xl border border-red-300 text-red-600 hover:bg-red-50 font-bold text-sm">
+                        إفراغ
+                    </button>
+                    <button onclick="sendOrderViaWhatsApp()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3 px-5 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                        <span>إرسال الطلب عبر واتساب</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- النافذة 2: لوحة التحكم (إضافة / تعديل عرض أو صنف) -->
+    <!-- ===================================================================== -->
+    <div id="item-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-cream-50 rounded-3xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl border-2 border-gold-500 overflow-hidden">
+            <div class="bg-choco-900 text-white p-5 flex items-center justify-between">
+                <h3 id="item-modal-title" class="text-xl font-black text-gold-400">إضافة عرض أو صنف جديد</h3>
+                <button onclick="closeItemModal()" class="text-cream-200 hover:text-white p-1 rounded-lg bg-choco-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="item-form" onsubmit="saveItemForm(event)" class="p-5 overflow-y-auto space-y-4">
+                <input type="hidden" id="edit-item-id">
+
+                <!-- اختيار القسم -->
+                <div>
+                    <label class="block text-sm font-bold text-choco-900 mb-1">القسم *</label>
+                    <select id="item-category" onchange="toggleOfferSubcategoryField()" required class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-gold-500">
+                        <option value="offers">🔥 عروض آخر ساعة</option>
+                        <option value="tortes">🎂 التورت</option>
+                        <option value="western">🍰 الحلويات الغربية</option>
+                        <option value="eastern">🥮 الحلويات الشرقية</option>
+                        <option value="kunafa">🍯 الكنافة</option>
+                        <option value="gateau">🧁 الجاتوه</option>
+                        <option value="others">✨ باقي الأصناف والإضافات</option>
+                    </select>
+                </div>
+
+                <!-- نوع العرض الفرعي (يظهر فقط إذا كان القسم هو عروض آخر ساعة) -->
+                <div id="offer-subcategory-wrapper">
+                    <label class="block text-sm font-bold text-red-700 mb-1">تصنيف العرض داخل قسم العروض *</label>
+                    <select id="item-offer-sub" class="w-full bg-red-50 border border-red-200 text-red-900 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-red-500">
+                        <option value="daily">⚡ عروض اليوم</option>
+                        <option value="boxes">🎁 عروض البوكسات والتجميعات</option>
+                        <option value="tortes_gateau">🎂 عروض التورت والجاتوه</option>
+                    </select>
+                </div>
+
+                <!-- اسم الصنف / العرض -->
+                <div>
+                    <label class="block text-sm font-bold text-choco-900 mb-1">اسم العرض أو الصنف *</label>
+                    <input type="text" id="item-name" required placeholder="مثال: بوكس السعادة العائلي" class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold-500">
+                </div>
+
+                <!-- الوصف -->
+                <div>
+                    <label class="block text-sm font-bold text-choco-900 mb-1">الوصف والمكونات</label>
+                    <textarea id="item-desc" rows="2" placeholder="مثال: تورتة شوكولاتة وسط + 6 قطع جاتوه + علبة كنافة مانجو" class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-gold-500"></textarea>
+                </div>
+
+                <!-- الأسعار (السعر قبل الخصم والسعر الحالي/بعد الخصم) -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-bold text-choco-900 mb-1">السعر قبل الخصم (اختياري)</label>
+                        <input type="number" id="item-old-price" min="0" step="any" placeholder="مثال: 450" class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-emerald-700 mb-1">السعر الحالي / بعد الخصم *</label>
+                        <input type="number" id="item-price" min="1" step="any" required placeholder="مثال: 320" class="w-full bg-emerald-50 border border-emerald-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <!-- الصورة (رابط أو رفع صورة من الجهاز) -->
+                <div class="space-y-2 bg-cream-200/60 p-3.5 rounded-2xl border border-cream-300">
+                    <label class="block text-sm font-bold text-choco-900">صورة العرض / الصنف</label>
+                    <input type="url" id="item-image-url" placeholder="ضع رابط الصورة هنا (https://...)" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-gold-500">
+                    
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <span class="text-xs text-choco-700 font-medium">أو اختر صورة من هاتفك/جهازك:</span>
+                        <label class="cursor-pointer bg-choco-800 hover:bg-choco-700 text-gold-400 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>رفع صورة</span>
+                            <input type="file" id="item-image-file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                    <img id="image-preview" src="" alt="معاينة الصورة" class="hidden w-full h-32 object-cover rounded-xl mt-2 border border-gold-500/40">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeItemModal()" class="px-4 py-2.5 rounded-xl bg-cream-200 text-choco-900 font-bold text-sm">إلغاء</button>
+                    <button type="submit" class="bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-choco-950 font-extrabold px-6 py-2.5 rounded-xl text-sm shadow-md">
+                        حفظ التغييرات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- النافذة 3: إعدادات المحل ورقم الواتساب -->
+    <!-- ===================================================================== -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-cream-50 rounded-3xl max-w-md w-full shadow-2xl border-2 border-gold-500 overflow-hidden">
+            <div class="bg-choco-900 text-white p-5 flex items-center justify-between">
+                <h3 class="text-lg font-black text-gold-400">إعدادات المتجر والواتساب</h3>
+                <button onclick="closeSettingsModal()" class="text-cream-200 hover:text-white p-1 rounded-lg bg-choco-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveStoreSettings(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-choco-900 mb-1">اسم المحل</label>
+                    <input type="text" id="setting-store-name" required class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-choco-900 mb-1">رقم واتساب استقبال الطلبات (بالكود الدولي)</label>
+                    <input type="text" id="setting-whatsapp" required placeholder="مثال: 201000000000" class="w-full bg-white border border-cream-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-left" dir="ltr">
+                    <p class="text-xs text-choco-600 mt-1">اكتب الرقم بدون علامة + (مثال لمصر: 201012345678)</p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-cream-200 text-choco-900 font-bold text-sm">إلغاء</button>
+                    <button type="submit" class="bg-choco-900 text-gold-400 font-bold px-5 py-2 rounded-xl text-sm">حفظ الإعدادات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- النافذة 4: توليد وتحميل رمز QR Code المجاني للمنيو -->
+    <!-- ===================================================================== -->
+    <div id="qr-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-cream-50 rounded-3xl max-w-md w-full shadow-2xl border-2 border-gold-500 overflow-hidden text-center">
+            <div class="bg-choco-900 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="qr-code" class="w-6 h-6 text-gold-400"></i>
+                    <h3 class="text-lg font-black text-gold-400">رمز QR للمنيو الإلكتروني</h3>
+                </div>
+                <button onclick="closeQRModal()" class="text-cream-200 hover:text-white p-1 rounded-lg bg-choco-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <p class="text-sm text-choco-800 font-medium">
+                    اطبع هذا الرمز وضعه على الطاولات أو الكاشير ليقوم العملاء بمسحه بكاميرا الهاتف وفتح المنيو والعروض فوراً!
+                </p>
+
+                <!-- إطار رمز QR -->
+                <div class="bg-white p-5 rounded-3xl border-4 border-gold-500 shadow-inner inline-flex flex-col items-center justify-center mx-auto">
+                    <div id="qrcode-canvas" class="p-2 bg-white rounded-xl"></div>
+                    <span id="qr-store-label" class="mt-3 font-black text-choco-900 text-base">آخر ساعة اسبشيال</span>
+                    <span class="text-xs text-red-600 font-bold">امسح الكود لمشاهدة العروض والمنيو 🔥</span>
+                </div>
+
+                <!-- إمكانية تخصيص الرابط قبل التحميل -->
+                <div class="text-right">
+                    <label class="block text-xs font-bold text-choco-700 mb-1">رابط المنيو (يمكنك تعديله إذا رفعت الصفحة على استضافة):</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="qr-url-input" class="flex-1 bg-white border border-cream-300 rounded-xl px-3 py-2 text-xs text-left" dir="ltr">
+                        <button onclick="regenerateQR()" class="bg-choco-800 text-gold-400 px-3 py-2 rounded-xl text-xs font-bold">تحديث</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2.5 justify-center pt-2">
+                    <button onclick="downloadQRImage()" class="flex-1 bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-choco-950 font-extrabold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>تحميل صورة QR للطباعة</span>
+                    </button>
+                    <button onclick="copyMenuLink()" class="bg-choco-900 hover:bg-choco-800 text-white font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>نسخ الرابط</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار Toast عائم بديل لـ alert() -->
+    <div id="toast-notification" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden bg-choco-900 text-gold-400 border border-gold-500 px-5 py-3 rounded-2xl shadow-2xl font-bold text-sm flex items-center gap-2 transition-all">
+        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+        <span id="toast-message">تم الحفظ بنجاح</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. البيانات الافتراضية الغنية للمنيو والعروض
+        // =========================================================================
+        const DEFAULT_SETTINGS = {
+            storeName: "آخر ساعة اسبشيال",
+            whatsappNumber: "201000000000"
+        };
+
+        const DEFAULT_ITEMS = [
+            // --- عروض آخر ساعة: عروض اليوم (daily) ---
+            {
+                id: "off-1",
+                category: "offers",
+                offerSubcategory: "daily",
+                name: "عرض السعادة اليومي (طاجن نوتيلا + بسبوسة قشطة)",
+                desc: "طاجن سعادة غرقان نوتيلا وبندق + قطعة بسبوسة بالقشطة البلدي الطازجة",
+                oldPrice: 160,
+                price: 115,
+                image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: "off-2",
+                category: "offers",
+                offerSubcategory: "daily",
+                name: "عرض الساعة الذهبية (كنافة مانجو فور سيزون)",
+                desc: "بولة كنافة بالكريمة الغنية وقطع المانجو الفريش تكفي 4 أفراد",
+                oldPrice: 240,
+                price: 175,
+                image: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=600&q=80"
+            },
+
+            // --- عروض آخر ساعة: عروض البوكسات والتجميعات (boxes) ---
+            {
+                id: "off-3",
+                category: "offers",
+                offerSubcategory: "boxes",
+                name: "بوكس اللمة الكبير (توفير 30%)",
+                desc: "تورتة شوكولاتة مقاس 20 + 6 قطع جاتوه مشكل + نصف كيلو شرقي مشكل",
+                oldPrice: 650,
+                price: 455,
+                image: "https://images.unsplash.com/photo-1558326567-98ae2405596b?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: "off-4",
+                category: "offers",
+                offerSubcategory: "boxes",
+                name: "بوكس ميكس الشرقي والغربي الفاخر",
+                desc: "تجميعة مميزة من البقلاوة بالفستق، الكنافة بالنوتيلا، وقطع التشيز كيك",
+                oldPrice: 380,
+                price: 280,
+                image: "https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&w=600&q=80"
+            },
+
+            // --- عروض آخر ساعة: عروض التورت والجاتوه (tortes_gateau) ---
+            {
+                id: "off-5",
+                category: "offers",
+                offerSubcategory: "tortes_gateau",
+                name: "عرض عيد الميلاد (تورتة فواكه وشوكولاتة + دستة جاتوه)",
+                desc: "تورتة نص ونص مقاس 24 + 12 قطعة جاتوه اسبشيال مشكل + شمعة هدية",
+                oldPrice: 720,
+                price: 530,
+                image: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: "off-6",
+                category: "offers",
+                offerSubcategory: "tortes_gateau",
+                name: "عرض دستة الجاتوه الاسبشيال",
+                desc: "12 قطعة جاتوه فاخرة (روشيه، لوتس، مانجو، بلاك فورست) بسعر مخفض",
+                oldPrice: 300,
+                price: 220,
+                image: "https://images.unsplash.com/photo-1587668178277-295251f900ce?auto=format&fit=crop&w=600&q=80"
+            },
+
+            // --- 3. التورت ---
+            {
+                id: "tor-1",
+                category: "tortes",
+                name: "تورتة فيريرو روشيه الفاخرة",
+                desc: "طبقات سبونج شوكولاتة غنية بكريمة البندق المقرمشة وقطع الفيريرو",
+                oldPrice: 420,
+                price: 360,
+                image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: "tor-2",
+                category: "tortes",
+                name: "تورتة ريد فيلفيت بالكريمة",
+                desc: "كيك الريد فيلفيت المخملي مع كريمة التشيز الغنية وتزيين التوت الأحمر",
+                oldPrice: null,
+                price: 340,
+                image: "https://images.unsplash.com/photo-1616541823729-00fe0aacd32c?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: "tor-3",
+                category: "tortes",
+                name: "تورتة فور سيزون (4 أذواق)",
+                desc: "تجمع بين اللوتس، النوتيلا، المانجو الفريش، والوايت شوكليت",
+                oldPrice: 460,
+                price: 395,
+                image: "https://images.unsplash.com/photo-1535141192574-5d4897c12636?auto=format&fit=crop&w=600&q=80"
+            },
+
+            // --- 4. الحلويات الغربية ---
+            {
+                id: "wes-1",
+                category: "western",
+                name: "تشيز كيك لوتس",
+                desc: "طبقة بسكويت مقرمش مع كريمة الجبن الغنية وصوص زبدة اللوتس",
+                oldPrice: null,
+                price: 75,
+                image: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: "wes-2",
+                category: "western",
+                name: "مولتن كيك شوكولاتة بلجيكي",
+                desc: "كيك شوكولاتة دافئ محشو بصوص الشوكولاتة السائلة الفاخرة",
+                oldPrice: 95,
+                price: 80,
+                image: "https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=600&q=80"
+            },
+
+            // --- 5. الحلويات الشرقية ---
+            {
+                id: "eas-1",
+                category: "eastern",
+                name: "بسبوسة بالقشطة والسمن البلدي (كيلو)",
+                desc: "بسبوسة مرملة محضرة بالسمن البلدي الصافي ومغطاة بطبقة قشطة طازجة",
+                oldPrice: 220,
+                price: 185,
+                image: "https://images.unsplash.com/photo-1598110750624-207050c4f28c?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: "eas-2",
+                category: "eastern",
+                name: "طبق شرقي مشكل سوبر (كيلو)",
+                desc: "تشكيلة من البقلاوة، أصابع الكاجو، رموش الست، وبلح الشام",
+                oldPrice: null,
+                price: 260,
+                image: "https://images.unsplash.com/photo-1519676867240-f03562e64548?auto=format&fit=crop&w=600&q=80"
+            },
+
+            // --- 6. الكنافة ---
+            {
+                id: "kun-1",
+                category: "kunafa",
+                name: "كنافة بالمانجو والكريمة",
+                desc: "طبقات الكنافة الذهبية المقرمشة مع كريمة الباستري وقطع المانجو الفريش",
+                oldPrice: 210,
+                price: 175,
+                image: "https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: "kun-2",
+                category: "kunafa",
+                name: "كنافة نابلسية بالجبن العكاوي",
+                desc: "كنافة ساخنة بالجبن المطاطي الأصلي والشربات الخفيف ورشة الفستق",
+                oldPrice: null,
+                price: 160,
+                image: "https://images.unsplash.com/photo-1589119908995-c6837fa14848?auto=format&fit=crop&w=600&q=80"
+            },
+
+            // --- 7. الجاتوه ---
+            {
+                id: "gat-1",
+                category: "gateau",
+                name: "نصف دستة جاتوه مشكل (6 قطع)",
+                desc: "تشكيلة مختارة من جاتوه الشوكولاتة، الفانيليا، الكراميل، والفواكه",
+                oldPrice: 150,
+                price: 125,
+                image: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: "gat-2",
+                category: "gateau",
+                name: "قطعة جاتوه روشيه اسبشيال",
+                desc: "قطعة جاتوه غنية بالبندق المحمص والشوكولاتة الفاخرة",
+                oldPrice: null,
+                price: 30,
+                image: "https://images.unsplash.com/photo-1550617931-e17a7b70dce2?auto=format&fit=crop&w=600&q=80"
+            },
+
+            // --- 8. باقي الأصناف والإضافات ---
+            {
+                id: "oth-1",
+                category: "others",
+                name: "علبة بيتي فور لوكس (كيلو)",
+                desc: "بيتي فور ناعم يذوب في الفم محشو بالمربى والشوكولاتة والمكسرات",
+                oldPrice: null,
+                price: 240,
+                image: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&q=80"
+            },
+            {
+                id: "oth-2",
+                category: "others",
+                name: "بولة صوص إضافي (نوتيلا / لوتس / فستق)",
+                desc: "إضافة صوص غني لتعزيز مذاق الحلويات والكنافة",
+                oldPrice: null,
+                price: 25,
+                image: "https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?auto=format&fit=crop&w=600&q=80"
+            }
+        ];
+
+        // =========================================================================
+        // 2. حالة التطبيق والتخزين المحلي (State & LocalStorage)
+        // =========================================================================
+        let menuItems = [];
+        let storeSettings = {};
+        let cart = [];
+        let isAdminMode = false;
+        let currentOfferFilter = 'all';
+        let searchQuery = '';
+        let qrInstance = null;
+
+        function initApp() {
+            try {
+                const savedItems = localStorage.getItem('akher_saa_items');
+                const savedSettings = localStorage.getItem('akher_saa_settings');
+                const savedCart = localStorage.getItem('akher_saa_cart');
+
+                menuItems = savedItems ? JSON.parse(savedItems) : [...DEFAULT_ITEMS];
+                storeSettings = savedSettings ? JSON.parse(savedSettings) : { ...DEFAULT_SETTINGS };
+                cart = savedCart ? JSON.parse(savedCart) : [];
+            } catch (e) {
+                console.error("خطأ في قراءة التخزين المحلي:", e);
+                menuItems = [...DEFAULT_ITEMS];
+                storeSettings = { ...DEFAULT_SETTINGS };
+                cart = [];
+            }
+
+            applyStoreSettingsToUI();
+            renderAllSections();
+            updateCartUI();
+            lucide.createIcons();
+        }
+
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem('akher_saa_items', JSON.stringify(menuItems));
+                localStorage.setItem('akher_saa_settings', JSON.stringify(storeSettings));
+            } catch (e) {
+                showToast("⚠️ مساحة التخزين ممتلئة، حاول استخدام روابط صور بدلاً من الصور الكبيرة.");
+            }
+        }
+
+        function saveCartToStorage() {
+            try {
+                localStorage.setItem('akher_saa_cart', JSON.stringify(cart));
+            } catch (e) {}
+        }
+
+        function applyStoreSettingsToUI() {
+            document.getElementById('store-name-header').textContent = storeSettings.storeName;
+            document.getElementById('hero-store-name').textContent = storeSettings.storeName;
+            document.getElementById('footer-store-name').textContent = storeSettings.storeName;
+            document.getElementById('qr-store-label').textContent = storeSettings.storeName;
+            document.title = `${storeSettings.storeName} - المنيو الإلكتروني`;
+        }
+
+        // =========================================================================
+        // 3. عرض الأقسام والبطاقات (Rendering)
+        // =========================================================================
+        function renderAllSections() {
+            renderOffersSection();
+            renderRegularCategory('tortes', 'grid-tortes');
+            renderRegularCategory('western', 'grid-western');
+            renderRegularCategory('eastern', 'grid-eastern');
+            renderRegularCategory('kunafa', 'grid-kunafa');
+            renderRegularCategory('gateau', 'grid-gateau');
+            renderRegularCategory('others', 'grid-others');
+
+            // إظهار أو إخفاء أزرار الإدارة حسب الوضع
+            document.querySelectorAll('.admin-only-btn').forEach(btn => {
+                if (isAdminMode) btn.classList.remove('hidden');
+                else btn.classList.add('hidden');
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderOffersSection() {
+            const container = document.getElementById('offers-container');
+            container.innerHTML = '';
+
+            const subCategories = [
+                { key: 'daily', title: '⚡ عروض اليوم', badge: 'تتجدد يومياً', color: 'border-amber-500' },
+                { key: 'boxes', title: '🎁 عروض البوكسات والتجميعات', badge: 'توفير عائلي', color: 'border-red-500' },
+                { key: 'tortes_gateau', title: '🎂 عروض التورت والجاتوه', badge: 'للمناسبات', color: 'border-gold-500' }
+            ];
+
+            let hasAnyOffer = false;
+
+            subCategories.forEach(sub => {
+                if (currentOfferFilter !== 'all' && currentOfferFilter !== sub.key) return;
+
+                const filteredOffers = menuItems.filter(item =>
+                    item.category === 'offers' &&
+                    item.offerSubcategory === sub.key &&
+                    matchesSearch(item)
+                );
+
+                if (filteredOffers.length === 0) return;
+                hasAnyOffer = true;
+
+                const subBlock = document.createElement('div');
+                subBlock.className = 'space-y-4';
+                subBlock.innerHTML = `
+                    <div class="flex items-center justify-between border-r-4 ${sub.color} pr-3">
+                        <h3 class="text-xl sm:text-2xl font-black text-choco-900">${sub.title}</h3>
+                        <span class="bg-red-100 text-red-700 text-xs font-extrabold px-3 py-1 rounded-full">${sub.badge}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${filteredOffers.map(item => createProductCardHTML(item, true)).join('')}
+                    </div>
+                `;
+                container.appendChild(subBlock);
+            });
+
+            if (!hasAnyOffer) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-cream-300 text-choco-600">
+                        <p class="font-bold text-base">لا توجد عروض مطابقة حالياً في هذا التصنيف.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderRegularCategory(categoryKey, gridId) {
+            const grid = document.getElementById(gridId);
+            const items = menuItems.filter(item => item.category === categoryKey && matchesSearch(item));
+
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white/70 rounded-2xl p-6 text-center text-choco-600 text-sm border border-cream-300">
+                        لا توجد أصناف معروضة حالياً في هذا القسم.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = items.map(item => createProductCardHTML(item, false)).join('');
+        }
+
+        function createProductCardHTML(item, isOfferCard) {
+            const hasDiscount = item.oldPrice && Number(item.oldPrice) > Number(item.price);
+            const discountPercent = hasDiscount
+                ? Math.round(((Number(item.oldPrice) - Number(item.price)) / Number(item.oldPrice)) * 100)
+                : 0;
+
+            const fallbackImg = `https://placehold.co/600x400/2C1810/D4AF37?text=${encodeURIComponent(item.name)}`;
+            const imgSrc = item.image && item.image.trim() !== '' ? item.image : fallbackImg;
+
+            return `
+                <article class="product-card bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl border ${isOfferCard ? 'border-red-200 ring-1 ring-red-500/10' : 'border-cream-300'} flex flex-col justify-between relative group">
+                    <!-- شارة الخصم إن وجدت -->
+                    ${hasDiscount ? `
+                        <div class="absolute top-3 right-3 z-10 bg-red-600 text-white text-xs font-black px-3 py-1 rounded-full shadow-md flex items-center gap-1">
+                            <span>خصم ${discountPercent}%</span>
+                        </div>
+                    ` : ''}
+
+                    <!-- أزرار الإدارة (تعديل / حذف) تظهر عند تفعيل لوحة التحكم -->
+                    ${isAdminMode ? `
+                        <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-choco-950/90 backdrop-blur p-1.5 rounded-xl shadow-lg border border-gold-500/40">
+                            <button onclick="openEditItemModal('${item.id}')" class="p-1.5 bg-amber-400 hover:bg-amber-300 text-choco-950 rounded-lg transition" title="تعديل">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteItem('${item.id}')" class="p-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg transition" title="حذف">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    ` : ''}
+
+                    <div>
+                        <!-- صورة المنتج -->
+                        <div class="relative h-48 sm:h-52 overflow-hidden bg-cream-200">
+                            <img src="${imgSrc}" onerror="this.src='${fallbackImg}'" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+
+                        <!-- تفاصيل المنتج -->
+                        <div class="p-4 sm:p-5 space-y-2">
+                            <h4 class="font-extrabold text-base sm:text-lg text-choco-900 leading-snug">${item.name}</h4>
+                            ${item.desc ? `<p class="text-xs sm:text-sm text-choco-600 line-clamp-2 leading-relaxed">${item.desc}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- السعر وزر الإضافة للسلة -->
+                    <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 flex items-center justify-between gap-2 border-t border-cream-200 mt-auto">
+                        <div>
+                            ${hasDiscount ? `
+                                <span class="block text-xs text-gray-400 line-through font-bold">${item.oldPrice} ج.م</span>
+                            ` : ''}
+                            <span class="text-lg sm:text-xl font-black ${hasDiscount ? 'text-red-600' : 'text-choco-900'}">${item.price} <small class="text-xs font-bold">ج.م</small></span>
+                        </div>
+
+                        <button onclick="addToCart('${item.id}')" class="bg-choco-900 hover:bg-gold-500 text-gold-400 hover:text-choco-950 font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition shadow-sm active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                            <span>أضف للطلب</span>
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        // =========================================================================
+        // 4. التصفية والبحث (Filtering & Search)
+        // =========================================================================
+        function filterOffers(subType) {
+            currentOfferFilter = subType;
+            document.querySelectorAll('.offer-tab-btn').forEach(btn => {
+                if (btn.dataset.offerTab === subType) {
+                    btn.className = 'offer-tab-btn bg-gold-400 text-choco-950 font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow';
+                } else {
+                    btn.className = 'offer-tab-btn bg-white/15 hover:bg-white/25 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition';
+                }
+            });
+            renderOffersSection();
+            lucide.createIcons();
+        }
+
+        function handleSearch(value) {
+            searchQuery = value.trim().toLowerCase();
+            renderAllSections();
+        }
+
+        function matchesSearch(item) {
+            if (!searchQuery) return true;
+            return (
+                item.name.toLowerCase().includes(searchQuery) ||
+                (item.desc && item.desc.toLowerCase().includes(searchQuery))
+            );
+        }
+
+        // =========================================================================
+        // 5. سلة الطلبات وإرسال الطلب عبر واتساب
+        // =========================================================================
+        function addToCart(itemId) {
+            const product = menuItems.find(i => i.id === itemId);
+            if (!product) return;
+
+            const existing = cart.find(c => c.id === itemId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: Number(product.price),
+                    qty: 1
+                });
+            }
+
+            saveCartToStorage();
+            updateCartUI();
+            showToast(`تمت إضافة "${product.name}" إلى السلة`);
+        }
+
+        function updateCartQty(itemId, delta) {
+            const index = cart.findIndex(c => c.id === itemId);
+            if (index === -1) return;
+
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+
+            saveCartToStorage();
+            updateCartUI();
+            renderCartItems();
+        }
+
+        function clearCart() {
+            cart = [];
+            saveCartToStorage();
+            updateCartUI();
+            renderCartItems();
+        }
+
+        function updateCartUI() {
+            const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            document.getElementById('cart-badge').textContent = totalCount;
+            document.getElementById('mobile-cart-count').textContent = totalCount;
+            document.getElementById('mobile-cart-total').textContent = `${totalPrice} ج.م`;
+            document.getElementById('cart-total-price').textContent = `${totalPrice} ج.م`;
+
+            const floatingBar = document.getElementById('floating-cart-bar');
+            if (totalCount > 0) floatingBar.classList.remove('hidden');
+            else floatingBar.classList.add('hidden');
+        }
+
+        function openCartModal() {
+            renderCartItems();
+            document.getElementById('cart-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeCartModal() {
+            document.getElementById('cart-modal').classList.add('hidden');
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cart-items-container');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 space-y-3 text-choco-600">
+                        <i data-lucide="shopping-bag" class="w-12 h-12 mx-auto text-cream-300"></i>
+                        <p class="font-bold">سلة الطلبات فارغة حالياً</p>
+                        <p class="text-xs">اختر ما يعجبك من العروض أو الأصناف لإضافته هنا</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="bg-white p-3.5 rounded-2xl border border-cream-300 flex items-center justify-between gap-3">
+                    <div class="flex-1">
+                        <h4 class="font-bold text-sm text-choco-900">${item.name}</h4>
+                        <span class="text-xs font-extrabold text-gold-600">${item.price} ج.م × ${item.qty} = ${item.price * item.qty} ج.م</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-cream-100 p-1 rounded-xl border border-cream-300">
+                        <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-choco-900 text-gold-400 font-bold flex items-center justify-center">+</button>
+                        <span class="font-black text-sm w-5 text-center">${item.qty}</span>
+                        <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-cream-300 text-choco-900 font-bold flex items-center justify-center">-</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function sendOrderViaWhatsApp() {
+            if (cart.length === 0) {
+                showToast("السلة فارغة! أضف أصنافاً أولاً.");
+                return;
+            }
+
+            const customerName = document.getElementById('customer-name').value.trim();
+            const customerAddress = document.getElementById('customer-address').value.trim();
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            let message = `مرحباً *${storeSettings.storeName}* 👑\nأرغب في طلب الأصناف التالية من المنيو الإلكتروني:\n\n`;
+
+            cart.forEach((item, idx) => {
+                message += `${idx + 1}. *${item.name}*\n   الكمية: ${item.qty} × ${item.price} ج.م = *${item.qty * item.price} ج.م*\n`;
+            });
+
+            message += `\n💰 *الإجمالي الكلي: ${totalPrice} ج.م*\n`;
+            if (customerName) message += `👤 الاسم: ${customerName}\n`;
+            if (customerAddress) message += `📍 العنوان / ملاحظات: ${customerAddress}\n`;
+
+            const phone = storeSettings.whatsappNumber.replace(/[^0-9]/g, '');
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        function directWhatsAppInquiry() {
+            const phone = storeSettings.whatsappNumber.replace(/[^0-9]/g, '');
+            const message = `مرحباً ${storeSettings.storeName}، أود الاستفسار عن العروض المتاحة اليوم.`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        // =========================================================================
+        // 6. لوحة الإدارة (إضافة، تعديل، حذف العروض والأصناف)
+        // =========================================================================
+        function toggleAdminMode() {
+            isAdminMode = !isAdminMode;
+            const banner = document.getElementById('admin-banner');
+            const btnText = document.getElementById('admin-btn-text');
+
+            if (isAdminMode) {
+                banner.classList.remove('hidden');
+                btnText.textContent = 'إنهاء الإدارة';
+                showToast("تم تفعيل وضع الإدارة لتعديل العروض والأسعار");
+            } else {
+                banner.classList.add('hidden');
+                btnText.textContent = 'إدارة المنيو';
+            }
+
+            renderAllSections();
+        }
+
+        function openItemModal(defaultCategory = 'offers') {
+            document.getElementById('item-modal-title').textContent = 'إضافة عرض أو صنف جديد';
+            document.getElementById('edit-item-id').value = '';
+            document.getElementById('item-form').reset();
+            document.getElementById('item-category').value = defaultCategory;
+            document.getElementById('image-preview').classList.add('hidden');
+            toggleOfferSubcategoryField();
+            document.getElementById('item-modal').classList.remove('hidden');
+        }
+
+        function openEditItemModal(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            document.getElementById('item-modal-title').textContent = 'تعديل العرض / الصنف';
+            document.getElementById('edit-item-id').value = item.id;
+            document.getElementById('item-category').value = item.category;
+            document.getElementById('item-offer-sub').value = item.offerSubcategory || 'daily';
+            document.getElementById('item-name').value = item.name;
+            document.getElementById('item-desc').value = item.desc || '';
+            document.getElementById('item-old-price').value = item.oldPrice || '';
+            document.getElementById('item-price').value = item.price;
+            document.getElementById('item-image-url').value = item.image || '';
+
+            const preview = document.getElementById('image-preview');
+            if (item.image) {
+                preview.src = item.image;
+                preview.classList.remove('hidden');
+            } else {
+                preview.classList.add('hidden');
+            }
+
+            toggleOfferSubcategoryField();
+            document.getElementById('item-modal').classList.remove('hidden');
+        }
+
+        function closeItemModal() {
+            document.getElementById('item-modal').classList.add('hidden');
+        }
+
+        function toggleOfferSubcategoryField() {
+            const cat = document.getElementById('item-category').value;
+            const subWrapper = document.getElementById('offer-subcategory-wrapper');
+            if (cat === 'offers') subWrapper.classList.remove('hidden');
+            else subWrapper.classList.add('hidden');
+        }
+
+        // معالجة رفع صورة محلية وضغطها لتناسب localStorage
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxWidth = 600;
+                    const scale = maxWidth / img.width;
+                    canvas.width = maxWidth;
+                    canvas.height = img.height * scale;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+                    document.getElementById('item-image-url').value = compressedDataUrl;
+                    const preview = document.getElementById('image-preview');
+                    preview.src = compressedDataUrl;
+                    preview.classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveItemForm(event) {
+            event.preventDefault();
+
+            const editId = document.getElementById('edit-item-id').value;
+            const category = document.getElementById('item-category').value;
+            const offerSubcategory = category === 'offers' ? document.getElementById('item-offer-sub').value : null;
+            const name = document.getElementById('item-name').value.trim();
+            const desc = document.getElementById('item-desc').value.trim();
+            const oldPriceVal = document.getElementById('item-old-price').value;
+            const oldPrice = oldPriceVal ? Number(oldPriceVal) : null;
+            const price = Number(document.getElementById('item-price').value);
+            const image = document.getElementById('item-image-url').value.trim();
+
+            if (editId) {
+                const idx = menuItems.findIndex(i => i.id === editId);
+                if (idx !== -1) {
+                    menuItems[idx] = { ...menuItems[idx], category, offerSubcategory, name, desc, oldPrice, price, image };
+                    showToast("تم تحديث الصنف بنجاح ✨");
+                }
+            } else {
+                const newItem = {
+                    id: 'item-' + Date.now(),
+                    category,
+                    offerSubcategory,
+                    name,
+                    desc,
+                    oldPrice,
+                    price,
+                    image
+                };
+                menuItems.unshift(newItem);
+                showToast("تمت إضافة العنصر الجديد بنجاح 🎉");
+            }
+
+            saveDataToStorage();
+            renderAllSections();
+            closeItemModal();
+        }
+
+        function deleteItem(itemId) {
+            menuItems = menuItems.filter(i => i.id !== itemId);
+            saveDataToStorage();
+            renderAllSections();
+            showToast("تم حذف العنصر من المنيو");
+        }
+
+        function openSettingsModal() {
+            document.getElementById('setting-store-name').value = storeSettings.storeName;
+            document.getElementById('setting-whatsapp').value = storeSettings.whatsappNumber;
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function saveStoreSettings(event) {
+            event.preventDefault();
+            storeSettings.storeName = document.getElementById('setting-store-name').value.trim();
+            storeSettings.whatsappNumber = document.getElementById('setting-whatsapp').value.trim();
+            saveDataToStorage();
+            applyStoreSettingsToUI();
+            closeSettingsModal();
+            showToast("تم حفظ إعدادات المحل والواتساب");
+        }
+
+        function resetToDefaultData() {
+            menuItems = [...DEFAULT_ITEMS];
+            storeSettings = { ...DEFAULT_SETTINGS };
+            saveDataToStorage();
+            applyStoreSettingsToUI();
+            renderAllSections();
+            showToast("تمت استعادة البيانات الافتراضية للمنيو");
+        }
+
+        // =========================================================================
+        // 7. توليد وتحميل رمز QR Code مجاني
+        // =========================================================================
+        function openQRModal() {
+            const urlInput = document.getElementById('qr-url-input');
+            if (!urlInput.value) {
+                urlInput.value = window.location.href;
+            }
+            document.getElementById('qr-modal').classList.remove('hidden');
+            generateQRCode(urlInput.value);
+        }
+
+        function closeQRModal() {
+            document.getElementById('qr-modal').classList.add('hidden');
+        }
+
+        function regenerateQR() {
+            const url = document.getElementById('qr-url-input').value.trim() || window.location.href;
+            generateQRCode(url);
+            showToast("تم تحديث رمز QR");
+        }
+
+        function generateQRCode(text) {
+            const qrContainer = document.getElementById('qrcode-canvas');
+            qrContainer.innerHTML = '';
+            qrInstance = new QRCode(qrContainer, {
+                text: text,
+                width: 200,
+                height: 200,
+                colorDark: "#2C1810",
+                colorLight: "#FFFFFF",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function downloadQRImage() {
+            const qrCanvas = document.querySelector('#qrcode-canvas canvas');
+            if (!qrCanvas) {
+                showToast("حدث خطأ أثناء تجهيز الصورة");
+                return;
+            }
+
+            // إنشاء بطاقة أنيقة قابلة للطباعة تحتوي على QR واسم المحل
+            const printCanvas = document.createElement('canvas');
+            printCanvas.width = 400;
+            printCanvas.height = 500;
+            const ctx = printCanvas.getContext('2d');
+
+            // خلفية البطاقة
+            ctx.fillStyle = '#FDF8F0';
+            ctx.fillRect(0, 0, printCanvas.width, printCanvas.height);
+
+            // إطار ذهبي
+            ctx.strokeStyle = '#D4AF37';
+            ctx.lineWidth = 12;
+            ctx.strokeRect(10, 10, printCanvas.width - 20, printCanvas.height - 20);
+
+            // رسم الـ QR في المنتصف
+            ctx.drawImage(qrCanvas, 100, 65, 200, 200);
+
+            // كتابة اسم المحل
+            ctx.fillStyle = '#2C1810';
+            ctx.font = 'bold 26px Cairo, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(storeSettings.storeName, 200, 330);
+
+            // عبارة تشجيعية
+            ctx.fillStyle = '#DC2626';
+            ctx.font = 'bold 18px Cairo, sans-serif';
+            ctx.fillText('امسح الكود لمشاهدة العروض والمنيو', 200, 375);
+
+            ctx.fillStyle = '#6F4230';
+            ctx.font = '14px Tajawal, sans-serif';
+            ctx.fillText('عروض يومية • تورت • كنافة • حلويات شرقية وغربية', 200, 415);
+
+            const link = document.createElement('a');
+            link.download = `QR-Menu-${storeSettings.storeName}.png`;
+            link.href = printCanvas.toDataURL('image/png');
+            link.click();
+            showToast("جاري تحميل بطاقة QR الجاهزة للطباعة 🖨️");
+        }
+
+        function copyMenuLink() {
+            const urlInput = document.getElementById('qr-url-input');
+            urlInput.select();
+            document.execCommand('copy');
+            showToast("تم نسخ رابط المنيو إلى الحافظة");
+        }
+
+        // =========================================================================
+        // 8. أدوات مساعدة (Toast & Active Scroll Navigation)
+        // =========================================================================
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // تمييز القسم النشط أثناء التمرير
+        window.addEventListener('scroll', () => {
+            const sections = ['home', 'offers', 'tortes', 'western', 'eastern', 'kunafa', 'gateau', 'others'];
+            let currentSection = 'home';
+
+            sections.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && window.scrollY >= el.offsetTop - 180) {
+                    currentSection = id;
+                }
+            });
+
+            document.querySelectorAll('.nav-pill').forEach(pill => {
+                const navKey = pill.dataset.nav;
+                if (navKey === currentSection) {
+                    if (navKey === 'offers') {
+                        pill.className = 'nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-extrabold transition bg-red-600 text-white ring-2 ring-gold-400';
+                    } else {
+                        pill.className = 'nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-extrabold transition bg-gold-500 text-choco-950';
+                    }
+                } else {
+                    if (navKey === 'offers') {
+                        pill.className = 'nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold transition bg-red-600/85 text-white hover:bg-red-500';
+                    } else {
+                        pill.className = 'nav-pill shrink-0 px-4 py-1.5 rounded-full text-xs md:text-sm font-bold transition bg-choco-800/80 text-cream-100 hover:bg-choco-700';
+                    }
+                }
+            });
+        });
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
