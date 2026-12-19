@@ -754,6 +754,12 @@
       cursor: pointer;
     }
   </style>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8c1d18" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="آخر ساعة" />
 </head>
 <body>
   <div class="credit-bar">Created by Nouraldin Abdo</div>
@@ -1666,5 +1672,12 @@
     })();
   </script>
   <div class="credit-bar-bottom">Created by Nouraldin Abdo</div>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("sw.js").catch(function() {});
+      });
+    }
+  </script>
 </body>
 </html>
